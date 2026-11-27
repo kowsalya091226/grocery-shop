@@ -1,0 +1,103 @@
+/**
+ * Security Rule Verification Harness for Nearby Price
+ * Validates the "Dirty Dozen" adversarial payloads defined in security_spec.md.
+ */
+
+export const DIRTY_DOZEN_CASES = [
+  {
+    name: '1. Self-Admin Escalation on Profile Create',
+    path: '/profiles/user_attacker',
+    operation: 'create',
+    auth: { uid: 'user_attacker', email: 'attacker@example.com', email_verified: true },
+    payload: { uid: 'user_attacker', fullName: 'Attacker', email: 'attacker@example.com', phone: '9999999999', role: 'admin' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Role Mutation Shadow Update',
+    path: '/profiles/user_customer',
+    operation: 'update',
+    auth: { uid: 'user_customer', email: 'cust@example.com', email_verified: true },
+    payload: { role: 'admin' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Ghost Field Injection on Shop Create',
+    path: '/shops/shop_ghost',
+    operation: 'create',
+    auth: { uid: 'owner_1', email: 'owner@example.com', email_verified: true },
+    payload: { ownerUid: 'owner_1', shopName: 'Test', status: 'pending', isVerified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Pre-Approved Shop Bypass',
+    path: '/shops/shop_bypass',
+    operation: 'create',
+    auth: { uid: 'owner_1', email: 'owner@example.com', email_verified: true },
+    payload: { ownerUid: 'owner_1', shopName: 'Bypass Store', status: 'approved' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Shop Owner Self-Approval Transition',
+    path: '/shops/shop_1',
+    operation: 'update',
+    auth: { uid: 'owner_1', email: 'owner@example.com', email_verified: true },
+    payload: { status: 'approved' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Hijacked Shop Price Submission',
+    path: '/shop_prices/price_hijack',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email: 'attacker@example.com', email_verified: true },
+    payload: { shopId: 'shop_owned_by_other', shopOwnerUid: 'attacker_uid', price: 40, status: 'pending' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Unverified Email Admin Spoof',
+    path: '/categories/cat_spoof',
+    operation: 'create',
+    auth: { uid: 'spoof_uid', email: 'kowsalya091226@gmail.com', email_verified: false },
+    payload: { name: 'Spoofed', slug: 'spoofed' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Negative Price Poisoning',
+    path: '/shop_prices/price_neg',
+    operation: 'create',
+    auth: { uid: 'owner_1', email: 'owner@example.com', email_verified: true },
+    payload: { shopId: 'shop_1', shopOwnerUid: 'owner_1', price: -25, status: 'pending' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Oversized / Invalid Path ID Poisoning',
+    path: '/shops/invalid$id!with*bad+chars',
+    operation: 'create',
+    auth: { uid: 'owner_1', email: 'owner@example.com', email_verified: true },
+    payload: { ownerUid: 'owner_1', shopName: 'Bad ID', status: 'pending' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Customer PII Blanket Read',
+    path: '/profiles/other_customer_uid',
+    operation: 'get',
+    auth: { uid: 'user_attacker', email: 'attacker@example.com', email_verified: true },
+    payload: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Backdated Timestamp Spoofing',
+    path: '/shop_prices/price_backdate',
+    operation: 'create',
+    auth: { uid: 'owner_1', email: 'owner@example.com', email_verified: true },
+    payload: { shopId: 'shop_1', shopOwnerUid: 'owner_1', price: 42, createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Unfiltered Pending Shop Scraping',
+    path: '/shops',
+    operation: 'list',
+    auth: null,
+    payload: { queryWithoutApprovedStatusFilter: true },
+    expected: 'PERMISSION_DENIED',
+  },
+];

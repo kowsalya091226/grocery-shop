@@ -1,0 +1,456 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Startup Connectivity Probe
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // 3. Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'kowsalya091226@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 4. Entity Validation Blueprints
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'phone', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'phone', 'role',
+          'preferredLocationName', 'preferredLat', 'preferredLng',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.phone is string && data.phone.size() <= 24 &&
+        data.role in ['customer', 'shop_owner', 'admin'] &&
+        (!('preferredLocationName' in data) || (data.preferredLocationName is string && data.preferredLocationName.size() <= 160)) &&
+        (!('preferredLat' in data) || (data.preferredLat is number && data.preferredLat >= -90 && data.preferredLat <= 90)) &&
+        (!('preferredLng' in data) || (data.preferredLng is number && data.preferredLng >= -180 && data.preferredLng <= 180)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidShop(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'ownerName', 'shopName', 'businessPhone',
+          'address', 'area', 'lat', 'lng', 'photoUrl', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid', 'ownerName', 'shopName', 'businessPhone',
+          'address', 'area', 'lat', 'lng', 'photoUrl', 'status',
+          'rejectionReason', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 120 &&
+        data.shopName is string && data.shopName.size() >= 2 && data.shopName.size() <= 120 &&
+        data.businessPhone is string && data.businessPhone.size() >= 6 && data.businessPhone.size() <= 24 &&
+        data.address is string && data.address.size() >= 5 && data.address.size() <= 300 &&
+        data.area is string && data.area.size() >= 2 && data.area.size() <= 100 &&
+        data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+        data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+        data.photoUrl is string && data.photoUrl.size() <= 500 &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 240)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'slug', 'description', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'slug', 'description', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 60 &&
+        data.description is string && data.description.size() <= 240 &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'name', 'categoryId', 'categoryName', 'unit',
+          'imageUrl', 'isPopular', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'categoryId', 'categoryName', 'unit',
+          'imageUrl', 'imageFocalPoint', 'isPopular', 'isActive',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        isValidId(data.categoryId) &&
+        data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 60 &&
+        data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 30 &&
+        data.imageUrl is string && data.imageUrl.size() <= 500 &&
+        (!('imageFocalPoint' in data) || (data.imageFocalPoint is string && data.imageFocalPoint.size() <= 60)) &&
+        data.isPopular is bool &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidShopPrice(data) {
+      return data.keys().hasAll([
+          'shopId', 'shopName', 'shopOwnerUid', 'productId', 'productName',
+          'unit', 'price', 'status', 'expiresAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'shopId', 'shopName', 'shopOwnerUid', 'productId', 'productName',
+          'unit', 'price', 'priceImageUrl', 'status', 'rejectionReason', 'expiresAt', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.shopId) &&
+        data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 120 &&
+        isValidId(data.shopOwnerUid) &&
+        isValidId(data.productId) &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 100 &&
+        data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 30 &&
+        data.price is number && data.price > 0 && data.price <= 100000 &&
+        (!('priceImageUrl' in data) || (data.priceImageUrl is string && data.priceImageUrl.size() <= 500)) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 240)) &&
+        data.expiresAt is timestamp &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidShoppingList(data) {
+      return data.keys().hasAll(['ownerUid', 'name', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUid', 'name', 'createdAt', 'updatedAt']) &&
+        isValidId(data.ownerUid) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidShoppingListItem(data) {
+      return data.keys().hasAll([
+          'listId', 'ownerUid', 'productId', 'productName',
+          'unit', 'quantity', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'listId', 'ownerUid', 'productId', 'productName',
+          'unit', 'quantity', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.listId) &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.productId) &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 100 &&
+        data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 30 &&
+        data.quantity is number && data.quantity > 0 && data.quantity <= 500 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSamplePrice(data) {
+      return data.keys().hasAll([
+          'shopKey', 'shopName', 'productId', 'productName', 'unit',
+          'price', 'approvalStatus', 'isSample', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'shopKey', 'shopName', 'productId', 'productName', 'unit',
+          'price', 'pendingPrice', 'approvalStatus', 'isSample', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.shopKey in ['quickart', 'freshmart', 'dailymart'] &&
+        data.shopName in ['Quickart', 'Freshmart', 'Dailymart'] &&
+        isValidId(data.productId) &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 100 &&
+        data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 30 &&
+        data.price is number && data.price > 0 && data.price <= 100000 &&
+        (!('pendingPrice' in data) || (data.pendingPrice is number && data.pendingPrice > 0 && data.pendingPrice <= 100000)) &&
+        data.approvalStatus in ['approved', 'pending'] &&
+        data.isSample == true &&
+        isValidId(data.updatedByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 5. Collection Rules
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser() && isValidId(uid) && isValidAdminRecord(incoming()) &&
+        incoming().uid == uid && incoming().createdAt == request.time && isAdmin();
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(uid);
+    }
+
+    match /profiles/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser() && isValidId(uid) && isValidProfile(incoming()) &&
+        request.auth.uid == uid &&
+        incoming().uid == request.auth.uid &&
+        incoming().role in ['customer', 'shop_owner'] &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(uid) && isValidProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+        isAdmin() || (
+          request.auth.uid == uid &&
+          incoming().role == existing().role &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'phone', 'preferredLocationName',
+            'preferredLat', 'preferredLng', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /shops/{shopId} {
+      allow get: if isValidId(shopId) && (
+        existing().status == 'approved' ||
+        (isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin()))
+      );
+      allow list: if existing().status == 'approved' ||
+        (isSignedIn() && (existing().ownerUid == request.auth.uid || isBootstrappedAdmin()));
+      allow create: if isVerifiedUser() && isValidId(shopId) && isValidShop(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          incoming().status == 'pending' ||
+          (isAdmin() && incoming().status in ['pending', 'approved'])
+        );
+      allow update: if isVerifiedUser() && isValidId(shopId) && isValidShop(incoming()) && (
+        (
+          isAdmin() &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'rejectionReason', 'updatedAt',
+            'shopName', 'ownerName', 'businessPhone', 'address', 'area', 'lat', 'lng', 'photoUrl'
+          ])
+        ) || (
+          existing().ownerUid == request.auth.uid &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().status == existing().status &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'ownerName', 'shopName', 'businessPhone', 'address',
+            'area', 'lat', 'lng', 'photoUrl', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isVerifiedUser() && isValidId(shopId) && (
+        existing().ownerUid == request.auth.uid || isAdmin()
+      );
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isVerifiedUser() && isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() && isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'sortOrder', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isVerifiedUser() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'categoryId', 'categoryName', 'unit',
+          'imageUrl', 'imageFocalPoint', 'isPopular', 'isActive', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    match /shop_prices/{priceId} {
+      allow get: if isValidId(priceId) && (
+        existing().status == 'approved' ||
+        (isSignedIn() && (existing().shopOwnerUid == request.auth.uid || isAdmin()))
+      );
+      allow list: if existing().status == 'approved' ||
+        (isSignedIn() && (existing().shopOwnerUid == request.auth.uid || isBootstrappedAdmin()));
+      allow create: if isVerifiedUser() && isValidId(priceId) && isValidShopPrice(incoming()) &&
+        (incoming().status == 'pending' || (isAdmin() && incoming().status in ['pending', 'approved'])) &&
+        incoming().expiresAt > request.time &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/shops/$(incoming().shopId)) && (
+          (
+            incoming().shopOwnerUid == request.auth.uid &&
+            get(/databases/$(database)/documents/shops/$(incoming().shopId)).data.ownerUid == request.auth.uid
+          ) || (
+            isAdmin() &&
+            incoming().shopOwnerUid == get(/databases/$(database)/documents/shops/$(incoming().shopId)).data.ownerUid
+          )
+        );
+      allow update: if isVerifiedUser() && isValidId(priceId) && isValidShopPrice(incoming()) && (
+        (
+          isAdmin() &&
+          incoming().shopId == existing().shopId &&
+          incoming().shopOwnerUid == existing().shopOwnerUid &&
+          incoming().productId == existing().productId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'rejectionReason', 'price', 'unit', 'priceImageUrl', 'expiresAt', 'updatedAt'
+          ])
+        ) || (
+          existing().shopOwnerUid == request.auth.uid &&
+          incoming().shopOwnerUid == existing().shopOwnerUid &&
+          incoming().shopId == existing().shopId &&
+          incoming().productId == existing().productId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().status == 'pending' &&
+          incoming().expiresAt > request.time &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'price', 'unit', 'priceImageUrl', 'status', 'expiresAt', 'updatedAt', 'shopName', 'productName'
+          ])
+        )
+      );
+      allow delete: if isVerifiedUser() && isValidId(priceId) && (
+        existing().shopOwnerUid == request.auth.uid || isAdmin()
+      );
+    }
+
+    match /shopping_lists/{listId} {
+      allow get: if isSignedIn() && isValidId(listId) && (
+        existing().ownerUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().ownerUid == request.auth.uid || isBootstrappedAdmin()
+      );
+      allow create: if isVerifiedUser() && isValidId(listId) && isValidShoppingList(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(listId) && isValidShoppingList(incoming()) &&
+        existing().ownerUid == request.auth.uid &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(listId) && (
+        existing().ownerUid == request.auth.uid || isAdmin()
+      );
+
+      match /items/{itemId} {
+        allow get: if isSignedIn() && isValidId(listId) && isValidId(itemId) && (
+          get(/databases/$(database)/documents/shopping_lists/$(listId)).data.ownerUid == request.auth.uid ||
+          isAdmin()
+        );
+        allow list: if isSignedIn() && isValidId(listId) && (
+          existing().ownerUid == request.auth.uid || isBootstrappedAdmin()
+        );
+        allow create: if isVerifiedUser() && isValidId(listId) && isValidId(itemId) &&
+          isValidShoppingListItem(incoming()) &&
+          incoming().listId == listId &&
+          incoming().ownerUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/shopping_lists/$(listId)) &&
+          get(/databases/$(database)/documents/shopping_lists/$(listId)).data.ownerUid == request.auth.uid;
+        allow update: if isVerifiedUser() && isValidId(listId) && isValidId(itemId) &&
+          isValidShoppingListItem(incoming()) &&
+          existing().ownerUid == request.auth.uid &&
+          incoming().listId == existing().listId &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().productId == existing().productId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          get(/databases/$(database)/documents/shopping_lists/$(listId)).data.ownerUid == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'unit', 'productName', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(listId) && isValidId(itemId) && (
+          get(/databases/$(database)/documents/shopping_lists/$(listId)).data.ownerUid == request.auth.uid ||
+          isAdmin()
+        );
+      }
+    }
+
+    match /sample_prices/{priceId} {
+      allow get: if isValidId(priceId);
+      allow list: if true;
+      allow create: if isVerifiedUser() && isValidId(priceId) && isValidSamplePrice(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().approvalStatus in ['approved', 'pending']) ||
+          (incoming().approvalStatus == 'pending' && 'pendingPrice' in incoming())
+        );
+      allow update: if isVerifiedUser() && isValidId(priceId) && isValidSamplePrice(incoming()) &&
+        incoming().shopKey == existing().shopKey &&
+        incoming().productId == existing().productId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().updatedByUid == request.auth.uid && (
+          (
+            isAdmin() &&
+            incoming().approvalStatus in ['approved', 'pending'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'price', 'pendingPrice', 'approvalStatus', 'unit', 'productName', 'updatedByUid', 'updatedAt'
+            ])
+          ) || (
+            incoming().price == existing().price &&
+            incoming().approvalStatus == 'pending' &&
+            'pendingPrice' in incoming() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'pendingPrice', 'approvalStatus', 'updatedByUid', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(priceId) && isAdmin();
+    }
+  }
+}

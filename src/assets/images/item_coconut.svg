@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bgCoco" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2f6ee"/>
+      <stop offset="100%" stop-color="#e3dccb"/>
+    </linearGradient>
+    <radialGradient id="cocoShell" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#8b5a34"/>
+      <stop offset="55%" stop-color="#5b371b"/>
+      <stop offset="100%" stop-color="#361e0c"/>
+    </radialGradient>
+    <radialGradient id="cocoMeat" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f4f6f0"/>
+      <stop offset="100%" stop-color="#dfe6d9"/>
+    </radialGradient>
+    <filter id="cocoShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgCoco)"/>
+  <rect x="0" y="380" width="800" height="220" fill="#d5c09e" opacity="0.65"/>
+  <!-- Palm leaf accent in background -->
+  <path d="M 540 120 C 640 110, 720 145, 760 215 C 675 215, 595 175, 540 120 Z" fill="#528e3d" opacity="0.65"/>
+  <path d="M 560 150 C 640 165, 705 215, 735 280 C 655 262, 595 215, 560 150 Z" fill="#437830" opacity="0.65"/>
+  <!-- Shadows -->
+  <ellipse cx="290" cy="435" rx="135" ry="34" fill="#3a2413" opacity="0.3" filter="url(#cocoShadow)"/>
+  <ellipse cx="520" cy="445" rx="130" ry="32" fill="#3a2413" opacity="0.28" filter="url(#cocoShadow)"/>
+  <!-- Whole brown coconut -->
+  <ellipse cx="290" cy="295" rx="132" ry="138" fill="url(#cocoShell)"/>
+  <!-- Coconut husk fibers -->
+  <g stroke="#9d6c43" stroke-width="2.5" opacity="0.45" fill="none">
+    <path d="M 210 220 C 245 245, 290 270, 355 265"/>
+    <path d="M 190 280 C 240 310, 305 322, 390 295"/>
+    <path d="M 215 355 C 265 385, 325 382, 375 352"/>
+  </g>
+  <!-- Three characteristic eyes -->
+  <circle cx="242" cy="238" r="10" fill="#2c1708"/>
+  <circle cx="272" cy="218" r="9" fill="#2c1708"/>
+  <circle cx="276" cy="248" r="9" fill="#2c1708"/>
+  <!-- Cracked open fresh coconut half -->
+  <g transform="translate(520, 345) rotate(-14)">
+    <path d="M -125 0 C -115 88, 115 88, 125 0 Z" fill="url(#cocoShell)"/>
+    <ellipse cx="0" cy="0" rx="125" ry="52" fill="#5e3a1d"/>
+    <ellipse cx="0" cy="0" rx="112" ry="44" fill="url(#cocoMeat)"/>
+    <ellipse cx="0" cy="2" rx="78" ry="26" fill="#d9e3d4" opacity="0.5"/>
+  </g>
+</svg>

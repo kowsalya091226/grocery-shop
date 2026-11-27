@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bgTea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3ece2"/>
+      <stop offset="100%" stop-color="#d7c4ab"/>
+    </linearGradient>
+    <linearGradient id="tableWood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c9a882"/>
+      <stop offset="100%" stop-color="#a8845d"/>
+    </linearGradient>
+    <radialGradient id="teaPowderHeap" cx="45%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#4e2e1d"/>
+      <stop offset="65%" stop-color="#2f190e"/>
+      <stop offset="100%" stop-color="#1b0d06"/>
+    </radialGradient>
+    <radialGradient id="chaiLiquid" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#d79b5c"/>
+      <stop offset="70%" stop-color="#b47135"/>
+      <stop offset="100%" stop-color="#8b4d1d"/>
+    </radialGradient>
+    <filter id="blurShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgTea)"/>
+  <rect x="0" y="365" width="800" height="235" fill="url(#tableWood)"/>
+  <!-- Shadows -->
+  <ellipse cx="320" cy="450" rx="165" ry="34" fill="#3b2314" opacity="0.32" filter="url(#blurShadow)"/>
+  <ellipse cx="575" cy="435" rx="95" ry="26" fill="#3b2314" opacity="0.28" filter="url(#blurShadow)"/>
+  <!-- Ceramic bowl with dark aromatic tea granules -->
+  <ellipse cx="320" cy="295" rx="150" ry="34" fill="#ece4d9"/>
+  <path d="M 170 295 C 175 408, 240 448, 320 448 C 400 448, 465 408, 470 295 Z" fill="#dfd5c7"/>
+  <path d="M 188 300 C 218 212, 422 212, 452 300 C 410 332, 230 332, 188 300 Z" fill="url(#teaPowderHeap)"/>
+  <ellipse cx="320" cy="295" rx="146" ry="32" fill="none" stroke="#f7f2eb" stroke-width="6"/>
+  <!-- Fresh green tea leaves accent -->
+  <path d="M 190 422 C 150 398, 122 415, 118 450 C 154 452, 182 442, 190 422 Z" fill="#4f8c39"/>
+  <path d="M 188 424 C 158 430, 140 440, 122 448" stroke="#85bd68" stroke-width="2" fill="none"/>
+  <path d="M 192 426 C 175 452, 184 475, 212 480 C 224 456, 215 436, 192 426 Z" fill="#3d742b"/>
+  <!-- Warm glass cup of masala chai -->
+  <path d="M 512 248 L 528 420 C 530 434, 620 434, 622 420 L 638 248 Z" fill="#f7f4ee" opacity="0.88" stroke="#d9cfc2" stroke-width="3"/>
+  <path d="M 518 282 L 530 412 C 532 422, 618 422, 620 412 L 632 282 Z" fill="url(#chaiLiquid)"/>
+  <ellipse cx="575" cy="282" rx="57" ry="12" fill="#e2ad72"/>
+  <ellipse cx="575" cy="248" rx="63" ry="13" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.8"/>
+  <!-- Tea granules scattered -->
+  <g fill="#2b170c">
+    <circle cx="430" cy="468" r="2.4"/><circle cx="448" cy="478" r="2"/><circle cx="465" cy="466" r="2.2"/>
+    <circle cx="242" cy="472" r="2.2"/><circle cx="265" cy="480" r="1.9"/><circle cx="415" cy="482" r="1.8"/>
+  </g>
+</svg>

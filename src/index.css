@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: #0f172a;
+    background-color: #fffdf5;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-theme-cream {
+  background: linear-gradient(160deg, #fffdf2 0%, #f0fdf4 48%, #fff7ed 100%);
+}
+
+.bg-theme-fresh {
+  background: linear-gradient(165deg, #ecfdf5 0%, #fefce8 52%, #fff7ed 100%);
+}
+
+.bg-theme-sunrise {
+  background: linear-gradient(165deg, #fff7ed 0%, #fefce8 50%, #ecfdf5 100%);
+}
+
+/* Leaflet container layering & crisp tiles */
+.leaflet-container {
+  font-family: var(--font-body);
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14);
+}

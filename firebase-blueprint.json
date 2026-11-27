@@ -1,0 +1,240 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator registry entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered customer or shop owner account profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "role": { "type": "string", "enum": ["customer", "shop_owner", "admin"] },
+        "preferredLocationName": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "preferredLat": { "type": "number" },
+        "preferredLng": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "phone", "role", "createdAt", "updatedAt"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "Registered grocery shop in Chennai.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "shopName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "businessPhone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "area": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "ownerName",
+        "shopName",
+        "businessPhone",
+        "address",
+        "area",
+        "lat",
+        "lng",
+        "photoUrl",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Grocery product category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "description", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Standardized grocery product in the Nearby Price catalogue.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "imageUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "imageFocalPoint": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "isPopular": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "categoryId",
+        "categoryName",
+        "unit",
+        "imageUrl",
+        "isPopular",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShopPrice": {
+      "title": "ShopPrice",
+      "description": "Verified or pending product price submitted by a participating shop.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "shopName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "price": { "type": "number" },
+        "priceImageUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "shopId",
+        "shopName",
+        "shopOwnerUid",
+        "productId",
+        "productName",
+        "unit",
+        "price",
+        "status",
+        "expiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SampleShopPrice": {
+      "title": "SampleShopPrice",
+      "description": "Clearly labeled SAMPLE DATA prices for Quickart, Freshmart, and Dailymart test comparison.",
+      "type": "object",
+      "properties": {
+        "shopKey": { "type": "string", "enum": ["quickart", "freshmart", "dailymart"] },
+        "shopName": { "type": "string", "enum": ["Quickart", "Freshmart", "Dailymart"] },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "price": { "type": "number" },
+        "pendingPrice": { "type": "number" },
+        "approvalStatus": { "type": "string", "enum": ["approved", "pending"] },
+        "isSample": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "shopKey",
+        "shopName",
+        "productId",
+        "productName",
+        "unit",
+        "price",
+        "approvalStatus",
+        "isSample",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShoppingList": {
+      "title": "ShoppingList",
+      "description": "Customer saved grocery shopping list.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "createdAt", "updatedAt"]
+    },
+    "ShoppingListItem": {
+      "title": "ShoppingListItem",
+      "description": "Item within a customer's saved shopping list.",
+      "type": "object",
+      "properties": {
+        "listId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "quantity": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listId", "ownerUid", "productId", "productName", "unit", "quantity", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin UIDs."
+    },
+    "/profiles/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer and shop owner profiles with isolated PII."
+    },
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "Chennai grocery shops awaiting approval or approved."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Grocery product categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Standardized grocery product catalogue."
+    },
+    "/shop_prices/{priceId}": {
+      "schema": { "$ref": "#/entities/ShopPrice" },
+      "description": "Submitted and verified product prices per shop."
+    },
+    "/sample_prices/{priceId}": {
+      "schema": { "$ref": "#/entities/SampleShopPrice" },
+      "description": "Editable sample prices for Quickart, Freshmart, and Dailymart (kept separate from verified production shop_prices)."
+    },
+    "/shopping_lists/{listId}": {
+      "schema": { "$ref": "#/entities/ShoppingList" },
+      "description": "Customer shopping lists."
+    },
+    "/shopping_lists/{listId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/ShoppingListItem" },
+      "description": "Line items inside a customer shopping list."
+    }
+  }
+}

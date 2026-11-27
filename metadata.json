@@ -1,0 +1,6 @@
+{
+  "name": "Nearby Price",
+  "description": "Smart grocery price comparison and verified nearby shop discovery for Chennai, Tamil Nadu.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
